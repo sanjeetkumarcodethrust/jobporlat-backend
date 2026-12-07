@@ -1,12 +1,12 @@
 import multer from 'multer';
 
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  let message = err.message;
+  let statusCode = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+  let message = err.message || 'Server Error';
 
   if (err.name === 'CastError') {
-    statusCode = 400;
-    message = `Invalid ${err.path}: ${err.value}`;
+    statusCode = 404;
+    message = `Resource not found with id: ${err.value}`;
   } else if (err.name === 'ValidationError') {
     statusCode = 400;
     message = Object.values(err.errors)
@@ -14,7 +14,7 @@ const errorHandler = (err, req, res, next) => {
       .join(', ');
   } else if (err.code === 11000) {
     statusCode = 409;
-    const keys = Object.keys(err.keyValue).join(', ');
+    const keys = Object.keys(err.keyValue || {}).join(', ');
     message = `Duplicate field value entered for: ${keys}`;
   } else if (err.name === 'JsonWebTokenError') {
     statusCode = 401;
@@ -24,6 +24,21 @@ const errorHandler = (err, req, res, next) => {
     message = 'Not authorized, token expired';
   } else if (err instanceof multer.MulterError) {
     statusCode = 400;
+  } else if (statusCode === 500) {
+    // Only infer status codes from error messages when no explicit status was set
+    const lowerMessage = message.toLowerCase();
+    if (lowerMessage.includes('not found')) {
+      statusCode = 404;
+    } else if (lowerMessage.includes('not authorized') || lowerMessage.includes('unauthorized')) {
+      statusCode = 403;
+    } else if (
+      lowerMessage.includes('already applied') ||
+      lowerMessage.includes('already exists') ||
+      lowerMessage.includes('invalid') ||
+      lowerMessage.includes('please provide')
+    ) {
+      statusCode = 400;
+    }
   }
 
   res.status(statusCode).json({

@@ -8,7 +8,13 @@ const registerUser = async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body;
 
-    const userExists = await User.findOne({ email });
+    if (!name || !email || !password) {
+      res.status(400);
+      throw new Error('Please provide name, email, and password');
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const userExists = await User.findOne({ email: cleanEmail });
 
     if (userExists) {
       res.status(400);
@@ -16,10 +22,10 @@ const registerUser = async (req, res, next) => {
     }
 
     const user = await User.create({
-      name,
-      email,
+      name: name.trim(),
+      email: cleanEmail,
       password,
-      role,
+      role: role ? role.toLowerCase().trim() : 'candidate',
     });
 
     if (user) {
@@ -46,7 +52,13 @@ const loginUser = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    if (!email || !password) {
+      res.status(400);
+      throw new Error('Please provide email and password');
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: cleanEmail });
 
     if (user && (await user.matchPassword(password))) {
       res.json({
@@ -73,8 +85,8 @@ const getMe = async (req, res, next) => {
     const user = await User.findById(req.user._id);
 
     if (user) {
-      // Exclude password from the response
-      const { password, ...userProfile } = user._doc;
+      const userProfile = user.toObject();
+      delete userProfile.password;
       res.json(userProfile);
     } else {
       res.status(404);
@@ -98,21 +110,29 @@ const updateProfile = async (req, res, next) => {
       user.resume = req.body.resume !== undefined ? req.body.resume : user.resume;
       user.summary = req.body.summary !== undefined ? req.body.summary : user.summary;
       user.about = req.body.about !== undefined ? req.body.about : user.about;
-      user.skills = req.body.skills || user.skills;
-      user.education = req.body.education || user.education;
-      user.projects = req.body.projects || user.projects;
-      user.certifications = req.body.certifications || user.certifications;
-      user.achievements = req.body.achievements || user.achievements;
-      user.hobbies = req.body.hobbies || user.hobbies;
-      user.jobPreferences = req.body.jobPreferences || user.jobPreferences;
+
+      if (req.body.skills !== undefined) {
+        if (typeof req.body.skills === 'string') {
+          user.skills = req.body.skills.split(',').map((s) => s.trim()).filter(Boolean);
+        } else if (Array.isArray(req.body.skills)) {
+          user.skills = req.body.skills;
+        }
+      }
+
+      user.education = req.body.education !== undefined ? req.body.education : user.education;
+      user.projects = req.body.projects !== undefined ? req.body.projects : user.projects;
+      user.certifications = req.body.certifications !== undefined ? req.body.certifications : user.certifications;
+      user.achievements = req.body.achievements !== undefined ? req.body.achievements : user.achievements;
+      user.hobbies = req.body.hobbies !== undefined ? req.body.hobbies : user.hobbies;
+      user.jobPreferences = req.body.jobPreferences !== undefined ? req.body.jobPreferences : user.jobPreferences;
 
       if (req.body.password) {
         user.password = req.body.password;
       }
 
       const updatedUser = await user.save();
-
-      const { password, ...userProfile } = updatedUser._doc;
+      const userProfile = updatedUser.toObject();
+      delete userProfile.password;
       
       res.json({
         ...userProfile,
@@ -139,4 +159,4 @@ export {
   loginUser,
   getMe,
   updateProfile,
- };
+};
