@@ -5,11 +5,11 @@ import * as applicationService from '../services/applicationService.js';
 // @access  Private (Candidate)
 const applyToJob = async (req, res, next) => {
   try {
-    const { resume } = req.body;
+    const { resume, fullName, email, phone, address, coverNote, experience } = req.body;
     const application = await applicationService.applyToJob(
       req.params.jobId,
       req.user._id,
-      resume
+      { resume, fullName, email, phone, address, coverNote, experience }
     );
     res.status(201).json(application);
   } catch (error) {
@@ -19,9 +19,13 @@ const applyToJob = async (req, res, next) => {
 
 // @desc    Get my applications
 // @route   GET /api/applications/my
-// @access  Private (Candidate)
+// @access  Private
 const getMyApplications = async (req, res, next) => {
   try {
+    if (req.user.role === 'recruiter') {
+      const applications = await applicationService.getRecruiterApplications(req.user._id);
+      return res.json(applications);
+    }
     const applications = await applicationService.getMyApplications(req.user._id);
     res.json(applications);
   } catch (error) {

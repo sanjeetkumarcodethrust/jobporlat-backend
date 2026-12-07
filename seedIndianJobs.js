@@ -341,7 +341,10 @@ async function seedJobs() {
       recruiter = await User.findOne({ email: 'system@jobportal.com' });
     }
     if (!recruiter) {
+<<<<<<< HEAD
       // Pick any user or create one
+=======
+>>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
       recruiter = await User.findOne({});
     }
     if (!recruiter) {

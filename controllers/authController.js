@@ -55,6 +55,7 @@ const loginUser = async (req, res, next) => {
     if (!email || !password) {
       res.status(400);
       throw new Error('Please provide email and password');
+<<<<<<< HEAD
     }
 
     const cleanEmail = email.toLowerCase().trim();
@@ -71,7 +72,31 @@ const loginUser = async (req, res, next) => {
     } else {
       res.status(401);
       throw new Error('Invalid email or password');
+=======
+>>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
     }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: cleanEmail });
+
+    if (!user) {
+      res.status(401);
+      throw new Error('No account found with this email. Please register first.');
+    }
+
+    const isMatch = await user.matchPassword(password);
+    if (!isMatch) {
+      res.status(401);
+      throw new Error('Incorrect password. Please try again.');
+    }
+
+    res.json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      token: generateToken(user._id),
+    });
   } catch (error) {
     next(error);
   }
@@ -106,6 +131,8 @@ const updateProfile = async (req, res, next) => {
 
     if (user) {
       user.name = req.body.name || user.name;
+      user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
+      user.address = req.body.address !== undefined ? req.body.address : user.address;
       user.profilePicture = req.body.profilePicture !== undefined ? req.body.profilePicture : user.profilePicture;
       user.resume = req.body.resume !== undefined ? req.body.resume : user.resume;
       user.summary = req.body.summary !== undefined ? req.body.summary : user.summary;
