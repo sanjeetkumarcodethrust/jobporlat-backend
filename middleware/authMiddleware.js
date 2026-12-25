@@ -10,7 +10,6 @@ const protect = async (req, res, next) => {
     /^Bearer\s+/i.test(req.headers.authorization)
   ) {
     try {
-<<<<<<< HEAD
       token = req.headers.authorization.split(/\s+/)[1]?.trim();
 
       if (!token || token === 'null' || token === 'undefined') {
@@ -22,14 +21,6 @@ const protect = async (req, res, next) => {
         res.status(500);
         return next(new Error('Server configuration error: JWT_SECRET is not set'));
       }
-=======
-      token = req.headers.authorization.split(' ')[1]?.trim();
-
-      if (!token) {
-        res.status(401);
-        return next(new Error('Not authorized, no token provided'));
-      }
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 

@@ -25,7 +25,6 @@ const errorHandler = (err, req, res, next) => {
   } else if (err instanceof multer.MulterError) {
     statusCode = 400;
   } else if (statusCode === 500) {
-<<<<<<< HEAD
     // Only infer status codes from error messages when no explicit status was set
     const lowerMessage = message.toLowerCase();
     if (lowerMessage.includes('not found')) {
@@ -37,17 +36,6 @@ const errorHandler = (err, req, res, next) => {
       lowerMessage.includes('already exists') ||
       lowerMessage.includes('invalid') ||
       lowerMessage.includes('please provide')
-=======
-    if (message.toLowerCase().includes('not found')) {
-      statusCode = 404;
-    } else if (message.toLowerCase().includes('not authorized') || message.toLowerCase().includes('unauthorized')) {
-      statusCode = 403;
-    } else if (
-      message.toLowerCase().includes('already applied') ||
-      message.toLowerCase().includes('already exists') ||
-      message.toLowerCase().includes('invalid') ||
-      message.toLowerCase().includes('please provide')
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
     ) {
       statusCode = 400;
     }

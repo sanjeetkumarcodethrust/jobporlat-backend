@@ -55,25 +55,6 @@ const loginUser = async (req, res, next) => {
     if (!email || !password) {
       res.status(400);
       throw new Error('Please provide email and password');
-<<<<<<< HEAD
-    }
-
-    const cleanEmail = email.toLowerCase().trim();
-    const user = await User.findOne({ email: cleanEmail });
-
-    if (user && (await user.matchPassword(password))) {
-      res.json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        token: generateToken(user._id),
-      });
-    } else {
-      res.status(401);
-      throw new Error('Invalid email or password');
-=======
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
     }
 
     const cleanEmail = email.toLowerCase().trim();

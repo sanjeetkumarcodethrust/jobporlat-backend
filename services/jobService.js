@@ -8,8 +8,6 @@ const escapeRegex = (str) => {
   if (typeof str !== 'string') return '';
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').trim();
 };
-<<<<<<< HEAD
-=======
 
 const mapExperienceFilter = (expInput) => {
   if (!expInput) return [];
@@ -213,7 +211,6 @@ const buildKeywordCondition = (keyword) => {
     $or: [exactCond, { $and: wordConditions }],
   };
 };
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
 
 const createJob = async (jobData) => {
   return await Job.create(jobData);
@@ -223,94 +220,6 @@ const getAllJobs = async (filters = {}) => {
   const buildQuery = (f) => {
     const andConditions = [];
 
-<<<<<<< HEAD
-  // Search keyword across title, description, company, skills, category
-  const keyword = filters.search || filters.keyword || filters.q || filters.skills;
-  if (keyword) {
-    const safeKeyword = escapeRegex(keyword);
-    if (safeKeyword) {
-      andConditions.push({
-        $or: [
-          { title: { $regex: safeKeyword, $options: 'i' } },
-          { description: { $regex: safeKeyword, $options: 'i' } },
-          { company: { $regex: safeKeyword, $options: 'i' } },
-          { skills: { $regex: safeKeyword, $options: 'i' } },
-          { category: { $regex: safeKeyword, $options: 'i' } },
-        ],
-      });
-    }
-  }
-
-  // Location filter
-  if (filters.location) {
-    const safeLocation = escapeRegex(filters.location);
-    if (safeLocation) {
-      andConditions.push({ location: { $regex: safeLocation, $options: 'i' } });
-    }
-  }
-
-  // Experience filter
-  if (filters.experience) {
-    const expArray = filters.experience
-      .split(',')
-      .map((s) => escapeRegex(s))
-      .filter(Boolean);
-    if (expArray.length > 0) {
-      const expConditions = expArray.map((exp) => ({
-        experience: { $regex: exp, $options: 'i' },
-      }));
-      andConditions.push({ $or: expConditions });
-    }
-  }
-
-  // Job Type filter
-  if (filters.jobType) {
-    const types = filters.jobType
-      .split(',')
-      .map((s) => escapeRegex(s))
-      .filter(Boolean);
-    if (types.length > 0) {
-      const typeConditions = types.map((t) => ({
-        jobType: { $regex: `^${t}$`, $options: 'i' },
-      }));
-      andConditions.push({ $or: typeConditions });
-    }
-  }
-
-  // Category filter
-  if (filters.category) {
-    const categories = filters.category
-      .split(',')
-      .map((s) => escapeRegex(s))
-      .filter(Boolean);
-    if (categories.length > 0) {
-      const catConditions = categories.map((c) => ({
-        category: { $regex: c, $options: 'i' },
-      }));
-      andConditions.push({ $or: catConditions });
-    }
-  }
-
-  if (filters.title && !keyword) {
-    const safeTitle = escapeRegex(filters.title);
-    if (safeTitle) {
-      andConditions.push({ title: { $regex: safeTitle, $options: 'i' } });
-    }
-  }
-
-  if (filters.company) {
-    const safeCompany = escapeRegex(filters.company);
-    if (safeCompany) {
-      andConditions.push({ company: { $regex: safeCompany, $options: 'i' } });
-    }
-  }
-
-  if (andConditions.length > 0) {
-    query.$and = andConditions;
-  }
-
-  return await Job.find(query).sort({ postedAt: -1 }).populate('createdBy', 'name email');
-=======
     // Search keyword across title, description, company, skills, category
     const keyword = f.search || f.keyword || f.q || f.skills;
     if (keyword) {
@@ -420,7 +329,6 @@ const getAllJobs = async (filters = {}) => {
   }
 
   return jobs;
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
 };
 
 const getJobById = async (id) => {

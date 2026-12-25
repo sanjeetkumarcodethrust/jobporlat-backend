@@ -4,8 +4,6 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-<<<<<<< HEAD
-=======
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
@@ -17,7 +15,6 @@ try {
   // Ignore if not supported in this runtime
 }
 
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
 const connectDB = async (retries = 5, delay = 3000) => {
   const uri = process.env.MONGO_URI;
 

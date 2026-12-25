@@ -3,21 +3,12 @@ import Application from '../models/Application.js';
 import Job from '../models/Job.js';
 import User from '../models/User.js';
 import Profile from '../models/Profile.js';
-<<<<<<< HEAD
-
-const applyToJob = async (jobId, candidateId, resume) => {
-  if (!mongoose.Types.ObjectId.isValid(jobId)) {
-    throw new Error('Job not found');
-  }
-
-=======
 
 const applyToJob = async (jobId, candidateId, applicationData = {}) => {
   if (!mongoose.Types.ObjectId.isValid(jobId)) {
     throw new Error('Job not found');
   }
 
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
   const job = await Job.findById(jobId);
   if (!job) {
     throw new Error('Job not found');
@@ -29,19 +20,6 @@ const applyToJob = async (jobId, candidateId, applicationData = {}) => {
     throw new Error('You have already applied for this job');
   }
 
-<<<<<<< HEAD
-  // Resume fallback if not explicitly provided in request body
-  let finalResume = resume;
-  if (!finalResume) {
-    const candidate = await User.findById(candidateId);
-    if (candidate && candidate.resume) {
-      finalResume = candidate.resume;
-    } else {
-      const profile = await Profile.findOne({ user: candidateId });
-      if (profile && profile.resumeUrl) {
-        finalResume = profile.resumeUrl;
-      }
-=======
   // Normalize input data
   const data = typeof applicationData === 'string' ? { resume: applicationData } : applicationData;
 
@@ -55,14 +33,10 @@ const applyToJob = async (jobId, candidateId, applicationData = {}) => {
       finalResume = candidate.resume;
     } else if (profile && profile.resumeUrl) {
       finalResume = profile.resumeUrl;
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
     }
   }
 
   if (!finalResume) {
-<<<<<<< HEAD
-    throw new Error('Please provide a resume URL or upload one to your profile before applying');
-=======
     throw new Error('Please provide your resume URL or upload one to your profile before applying');
   }
 
@@ -103,30 +77,23 @@ const applyToJob = async (jobId, candidateId, applicationData = {}) => {
         console.error('Non-critical: could not sync user phone/address:', err.message);
       }
     }
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
   }
 
   return await Application.create({
     jobId,
     candidateId,
     resume: finalResume,
-<<<<<<< HEAD
-=======
     fullName: finalFullName,
     email: finalEmail,
     phone: finalPhone,
     address: finalAddress,
     coverNote: finalCoverNote,
     experience: finalExperience,
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
   });
 };
 
 const getMyApplications = async (candidateId) => {
   return await Application.find({ candidateId })
-<<<<<<< HEAD
-    .populate('jobId', 'title company location salary jobType')
-=======
     .populate('jobId', 'title company location salary jobType category description')
     .sort('-createdAt');
 };
@@ -137,7 +104,6 @@ const getRecruiterApplications = async (recruiterId) => {
   return await Application.find({ jobId: { $in: jobIds } })
     .populate('jobId', 'title company location salary jobType')
     .populate('candidateId', 'name email profilePicture resume summary skills phone address')
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
     .sort('-createdAt');
 };
 
@@ -158,11 +124,7 @@ const getApplicationsForJob = async (jobId, recruiterId) => {
   }
 
   return await Application.find({ jobId })
-<<<<<<< HEAD
-    .populate('candidateId', 'name email profilePicture resume summary skills')
-=======
     .populate('candidateId', 'name email profilePicture resume summary skills phone address')
->>>>>>> 6be996f5ac7d087066d8a48811483f35c79f49b4
     .sort('-createdAt');
 };
 
